@@ -1,0 +1,152 @@
+{
+  "dag_id": "employee_analysis_example",
+  "version": "1.0",
+  "description": "分析员工基本信息和销售数据，包括部门统计、绩效分析等",
+  "global_parameters": {},
+  "nodes": [
+    {
+      "node_id": "load_employees",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "load_sales",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_sales.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "employee_stats",
+      "operator_type": "data_analysis",
+      "parameters": {
+        "analysis_operations": [
+          {
+            "operation": "groupby_analysis",
+            "group_columns": [
+              "department"
+            ],
+            "aggregations": {
+              "salary": [
+                "mean",
+                "max",
+                "min",
+                "count"
+              ],
+              "age": [
+                "mean"
+              ],
+              "performance_score": [
+                "mean"
+              ]
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_employees"
+      ]
+    },
+    {
+      "node_id": "merge_employee_sales",
+      "operator_type": "data_merging",
+      "parameters": {
+        "merge_operations": [
+          {
+            "operation": "join",
+            "left_table": "load_employees",
+            "right_table": "load_sales",
+            "join_type": "inner",
+            "left_on": "id",
+            "right_on": "employee_id"
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_employees",
+        "load_sales"
+      ]
+    },
+    {
+      "node_id": "sales_by_department",
+      "operator_type": "data_analysis",
+      "parameters": {
+        "analysis_operations": [
+          {
+            "operation": "groupby_analysis",
+            "group_columns": [
+              "department"
+            ],
+            "aggregations": {
+              "revenue": [
+                "sum",
+                "mean"
+              ],
+              "deals_closed": [
+                "sum",
+                "mean"
+              ]
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "merge_employee_sales"
+      ]
+    },
+    {
+      "node_id": "top_performers",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "filter_rows",
+            "conditions": [
+              {
+                "column": "performance_score",
+                "operator": ">",
+                "value": 85
+              }
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_employees"
+      ]
+    },
+    {
+      "node_id": "save_results",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "data/analysis_results.csv",
+            "data_source": "sales_by_department",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "sales_by_department"
+      ]
+    }
+  ]
+}

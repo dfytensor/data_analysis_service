@@ -1,0 +1,100 @@
+{
+  "dag_id": "data_transformation_example",
+  "version": "1.0",
+  "description": "数据转换示例 - 筛选、排序和列选择",
+  "nodes": [
+    {
+      "node_id": "load_data",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "filter_high_salary",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "filter_rows",
+            "conditions": [
+              {
+                "column": "salary",
+                "operator": ">",
+                "value": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_data"
+      ]
+    },
+    {
+      "node_id": "select_columns",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "select_columns",
+            "columns": [
+              "name",
+              "age",
+              "salary",
+              "department"
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "filter_high_salary"
+      ]
+    },
+    {
+      "node_id": "sort_by_salary",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "sort",
+            "columns": [
+              "salary"
+            ],
+            "ascending": [
+              false
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "select_columns"
+      ]
+    },
+    {
+      "node_id": "save_transformed",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "data/high_salary_employees.csv",
+            "data_source": "sort_by_salary",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "sort_by_salary"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "task_name": "员工数据分析示例",
+  "description": "分析员工基本信息和销售数据，包括部门统计、绩效分析等",
+  "nodes": [
+    {
+      "id": "load_employees",
+      "operator": "ReadCSV",
+      "parameters": {
+        "file_path": "data/sample_employees.csv",
+        "encoding": "utf-8"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "load_sales",
+      "operator": "ReadCSV", 
+      "parameters": {
+        "file_path": "data/sample_sales.csv",
+        "encoding": "utf-8"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "employee_stats",
+      "operator": "GroupByAggregate",
+      "parameters": {
+        "group_columns": ["department"],
+        "aggregations": {
+          "salary": ["mean", "max", "min", "count"],
+          "age": ["mean"],
+          "performance_score": ["mean"]
+        }
+      },
+      "dependencies": ["load_employees"]
+    },
+    {
+      "id": "merge_employee_sales",
+      "operator": "Join",
+      "parameters": {
+        "left_table": "load_employees",
+        "right_table": "load_sales", 
+        "join_type": "inner",
+        "left_on": "id",
+        "right_on": "employee_id"
+      },
+      "dependencies": ["load_employees", "load_sales"]
+    },
+    {
+      "id": "sales_by_department",
+      "operator": "GroupByAggregate",
+      "parameters": {
+        "group_columns": ["department"],
+        "aggregations": {
+          "revenue": ["sum", "mean"],
+          "deals_closed": ["sum", "mean"]
+        }
+      },
+      "dependencies": ["merge_employee_sales"]
+    },
+    {
+      "id": "top_performers",
+      "operator": "FilterRows",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "performance_score",
+            "operator": ">",
+            "value": 85
+          }
+        ]
+      },
+      "dependencies": ["load_employees"]
+    },
+    {
+      "id": "save_results",
+      "operator": "WriteCSV",
+      "parameters": {
+        "file_path": "data/analysis_results.csv",
+        "data_source": "sales_by_department"
+      },
+      "dependencies": ["sales_by_department"]
+    }
+  ]
+}

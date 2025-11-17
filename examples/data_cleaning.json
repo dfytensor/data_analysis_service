@@ -1,0 +1,86 @@
+{
+  "task_name": "数据清洗转换示例",
+  "description": "演示数据清洗、转换和分析的基础操作",
+  "nodes": [
+    {
+      "id": "load_data",
+      "operator": "ReadCSV",
+      "parameters": {
+        "file_path": "data/sample_employees.csv",
+        "encoding": "utf-8"
+      },
+      "dependencies": []
+    },
+    {
+      "id": "clean_missing_values",
+      "operator": "FillMissing",
+      "parameters": {
+        "strategy": "mean",
+        "columns": ["salary", "performance_score"]
+      },
+      "dependencies": ["load_data"]
+    },
+    {
+      "id": "convert_types",
+      "operator": "ConvertType",
+      "parameters": {
+        "columns": {
+          "age": "int32",
+          "salary": "float64",
+          "hire_date": "datetime64"
+        }
+      },
+      "dependencies": ["clean_missing_values"]
+    },
+    {
+      "id": "add_age_category",
+      "operator": "TransformColumn",
+      "parameters": {
+        "target_column": "age_category",
+        "function": "lambda x: 'young' if x < 30 else 'experienced' if x < 35 else 'senior'",
+        "source_column": "age"
+      },
+      "dependencies": ["convert_types"]
+    },
+    {
+      "id": "filter_high_performers",
+      "operator": "FilterRows",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "performance_score", 
+            "operator": ">=",
+            "value": 80
+          }
+        ]
+      },
+      "dependencies": ["add_age_category"]
+    },
+    {
+      "id": "select_columns",
+      "operator": "SelectColumns",
+      "parameters": {
+        "columns": ["name", "age", "department", "salary", "performance_score", "age_category"]
+      },
+      "dependencies": ["filter_high_performers"]
+    },
+    {
+      "id": "sort_by_performance",
+      "operator": "Sort",
+      "parameters": {
+        "columns": ["performance_score", "salary"],
+        "ascending": [false, false]
+      },
+      "dependencies": ["select_columns"]
+    },
+    {
+      "id": "save_cleaned_data",
+      "operator": "WriteCSV",
+      "parameters": {
+        "file_path": "data/cleaned_employees.csv",
+        "data_source": "sort_by_performance"
+      },
+      "dependencies": ["sort_by_performance"]
+    }
+  ]
+}

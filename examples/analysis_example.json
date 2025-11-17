@@ -1,0 +1,72 @@
+{
+  "dag_id": "data_analysis_example",
+  "version": "1.0",
+  "description": "数据分析示例 - 分组统计和描述性统计",
+  "nodes": [
+    {
+      "node_id": "load_employees",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "department_analysis",
+      "operator_type": "data_analysis",
+      "parameters": {
+        "analysis_operations": [
+          {
+            "operation": "groupby_analysis",
+            "group_columns": [
+              "department"
+            ],
+            "aggregations": {
+              "salary": [
+                "mean",
+                "std",
+                "count"
+              ],
+              "age": [
+                "mean",
+                "min",
+                "max"
+              ],
+              "performance_score": [
+                "mean",
+                "max"
+              ]
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_employees"
+      ]
+    },
+    {
+      "node_id": "save_analysis",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "data/department_analysis.csv",
+            "data_source": "department_analysis",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "department_analysis"
+      ]
+    }
+  ]
+}

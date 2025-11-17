@@ -1,0 +1,66 @@
+{
+  "dag_id": "data_cleaning_example",
+  "version": "1.0",
+  "description": "数据清洗示例 - 缺失值处理和数据类型转换",
+  "nodes": [
+    {
+      "node_id": "load_raw_data",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "clean_data",
+      "operator_type": "data_cleaning",
+      "parameters": {
+        "cleaning_operations": [
+          {
+            "operation": "handle_missing",
+            "strategy": "fill",
+            "fill_value": 0,
+            "columns": [
+              "salary",
+              "performance_score"
+            ]
+          },
+          {
+            "operation": "convert_types",
+            "columns": {
+              "age": "int32",
+              "salary": "float64"
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_raw_data"
+      ]
+    },
+    {
+      "node_id": "save_cleaned",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "E:\\data_analysis_service\\data/cleaned_employees.csv",
+            "data_source": "clean_data",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "clean_data"
+      ]
+    }
+  ]
+}

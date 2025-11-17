@@ -1,0 +1,39 @@
+{
+  "dag_id": "test_csv_reading",
+  "version": "1.0",
+  "description": "测试CSV文件读取功能",
+  "nodes": [
+    {
+      "node_id": "load_test_data",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "save_test_output",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "data/test_output.csv",
+            "data_source": "load_test_data",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_test_data"
+      ]
+    }
+  ]
+}

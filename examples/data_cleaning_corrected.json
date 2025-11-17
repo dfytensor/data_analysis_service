@@ -1,0 +1,141 @@
+{
+  "dag_id": "data_cleaning_example",
+  "version": "1.0",
+  "description": "演示数据清洗、转换和分析的基础操作",
+  "global_parameters": {},
+  "nodes": [
+    {
+      "node_id": "load_data",
+      "operator_type": "data_input",
+      "parameters": {
+        "file_type": "csv",
+        "file_path": "data/sample_employees.csv",
+        "reading_options": {
+          "sep": ",",
+          "encoding": "utf-8"
+        }
+      },
+      "upstream_task_ids": []
+    },
+    {
+      "node_id": "clean_missing_values",
+      "operator_type": "data_cleaning",
+      "parameters": {
+        "cleaning_operations": [
+          {
+            "operation": "handle_missing",
+            "strategy": "mean",
+            "columns": [
+              "salary",
+              "performance_score"
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "load_data"
+      ]
+    },
+    {
+      "node_id": "convert_types",
+      "operator_type": "data_cleaning",
+      "parameters": {
+        "cleaning_operations": [
+          {
+            "operation": "convert_types",
+            "columns": {
+              "age": "int32",
+              "salary": "float64"
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "clean_missing_values"
+      ]
+    },
+    {
+      "node_id": "filter_high_performers",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "filter_rows",
+            "conditions": [
+              {
+                "column": "performance_score",
+                "operator": ">=",
+                "value": 80
+              }
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "convert_types"
+      ]
+    },
+    {
+      "node_id": "select_columns",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "select_columns",
+            "columns": [
+              "name",
+              "age",
+              "department",
+              "salary",
+              "performance_score"
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "filter_high_performers"
+      ]
+    },
+    {
+      "node_id": "sort_by_performance",
+      "operator_type": "data_transformation",
+      "parameters": {
+        "transformation_operations": [
+          {
+            "operation": "sort",
+            "columns": [
+              "performance_score",
+              "salary"
+            ],
+            "ascending": [
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "select_columns"
+      ]
+    },
+    {
+      "node_id": "save_cleaned_data",
+      "operator_type": "data_output",
+      "parameters": {
+        "output_operations": [
+          {
+            "operation": "write_csv",
+            "output_path": "data/cleaned_employees.csv",
+            "data_source": "sort_by_performance",
+            "writing_options": {
+              "index": false
+            }
+          }
+        ]
+      },
+      "upstream_task_ids": [
+        "sort_by_performance"
+      ]
+    }
+  ]
+}

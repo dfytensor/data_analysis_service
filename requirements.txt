@@ -1,0 +1,22 @@
+# 核心依赖 - FastAPI Web框架
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+# 数据处理
+pandas
+numpy
+openpyxl
+pyarrow
+# 异步和文件处理
+aiofiles
+python-multipart
+
+# 监控和日志
+structlog
+psutil
+
+# 测试工具
+pytest
+pytest-asyncio
+httpx
