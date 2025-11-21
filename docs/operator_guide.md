@@ -61,6 +61,18 @@
 }
 ```
 
+### 1.4 Parquet文件读取
+```json
+{
+  "operator_type": "data_input",
+  "parameters": {
+    "file_type": "parquet",
+    "file_path": "data/data.parquet",
+    "reading_options": {}
+  }
+}
+```
+
 ## 2. 数据输出操作器 (data_output)
 
 ### 2.1 CSV文件输出
@@ -103,6 +115,45 @@
 }
 ```
 
+### 2.3 Parquet文件输出
+```json
+{
+  "operator_type": "data_output",
+  "parameters": {
+    "output_operations": [
+      {
+        "operation": "write_parquet",
+        "output_path": "data/output.parquet",
+        "data_source": "previous_node_id",
+        "writing_options": {
+          "compression": "snappy"
+        }
+      }
+    ]
+  }
+}
+```
+
+### 2.4 JSON文件输出
+```json
+{
+  "operator_type": "data_output",
+  "parameters": {
+    "output_operations": [
+      {
+        "operation": "write_json",
+        "output_path": "data/output.json",
+        "data_source": "previous_node_id",
+        "writing_options": {
+          "orient": "records",
+          "lines": true
+        }
+      }
+    ]
+  }
+}
+```
+
 ## 3. 数据清洗操作器 (data_cleaning)
 
 ### 3.1 缺失值处理
@@ -134,8 +185,8 @@
   "parameters": {
     "cleaning_operations": [
       {
-        "operation": "convert_types",
-        "columns": {
+        "operation": "data_type_conversion",
+        "conversions": {
           "age": "int32",
           "salary": "float64",
           "hire_date": "datetime64"
@@ -153,10 +204,66 @@
   "parameters": {
     "cleaning_operations": [
       {
-        "operation": "detect_outliers",
+        "operation": "outlier_detection",
         "method": "iqr",
         "columns": ["salary", "age"],
         "threshold": 1.5
+      }
+    ]
+  }
+}
+```
+
+### 3.4 去除重复数据
+```json
+{
+  "operator_type": "data_cleaning",
+  "parameters": {
+    "cleaning_operations": [
+      {
+        "operation": "remove_duplicates",
+        "subset": ["name", "age"],
+        "keep": "first"
+      }
+    ]
+  }
+}
+```
+
+### 3.5 文本数据清洗
+```json
+{
+  "operator_type": "data_cleaning",
+  "parameters": {
+    "cleaning_operations": [
+      {
+        "operation": "text_cleaning",
+        "columns": ["name", "department"],
+        "operations": ["strip", "remove_special_chars"]
+      }
+    ]
+  }
+}
+```
+
+### 3.6 数据验证
+```json
+{
+  "operator_type": "data_cleaning",
+  "parameters": {
+    "cleaning_operations": [
+      {
+        "operation": "data_validation",
+        "validation_rules": {
+          "age": {
+            "min_value": 0,
+            "max_value": 100
+          },
+          "salary": {
+            "min_value": 0
+          }
+        },
+        "strict_mode": false
       }
     ]
   }
@@ -241,6 +348,118 @@
 }
 ```
 
+### 4.5 列重命名
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "rename_columns",
+        "columns_mapping": {
+          "old_name": "new_name",
+          "name": "employee_name"
+        }
+      }
+    ]
+  }
+}
+```
+
+### 4.6 数据透视表
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "pivot_table",
+        "index": ["department"],
+        "columns": ["gender"],
+        "values": ["salary"],
+        "aggfunc": "mean"
+      }
+    ]
+  }
+}
+```
+
+### 4.7 数据融化
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "melt_data",
+        "id_vars": ["name"],
+        "value_vars": ["Q1", "Q2", "Q3", "Q4"],
+        "var_name": "quarter",
+        "value_name": "sales"
+      }
+    ]
+  }
+}
+```
+
+### 4.8 值映射
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "map_values",
+        "column_mappings": {
+          "department": {
+            "IT": "信息技术部",
+            "HR": "人力资源部"
+          }
+        },
+        "default_value": "其他部门"
+      }
+    ]
+  }
+}
+```
+
+### 4.9 日期处理
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "process_dates",
+        "date_columns": ["hire_date"],
+        "operations": ["parse", "extract_year", "extract_month"]
+      }
+    ]
+  }
+}
+```
+
+### 4.10 数学运算
+```json
+{
+  "operator_type": "data_transformation",
+  "parameters": {
+    "transformation_operations": [
+      {
+        "operation": "math_operation",
+        "operations": [
+          {
+            "type": "add",
+            "source_columns": ["base_salary", "bonus"],
+            "target_column": "total_salary"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## 5. 数据分析操作器 (data_analysis)
 
 ### 5.1 分组聚合
@@ -290,6 +509,59 @@
         "operation": "correlation_analysis",
         "method": "pearson",  // pearson, spearman, kendall
         "columns": ["salary", "age", "performance_score"]
+      }
+    ]
+  }
+}
+```
+
+### 5.4 趋势分析
+```json
+{
+  "operator_type": "data_analysis",
+  "parameters": {
+    "analysis_operations": [
+      {
+        "operation": "trend_analysis",
+        "date_column": "date",
+        "value_column": "sales",
+        "method": "linear_regression",
+        "groupby_column": "product"
+      }
+    ]
+  }
+}
+```
+
+### 5.5 统计检验
+```json
+{
+  "operator_type": "data_analysis",
+  "parameters": {
+    "analysis_operations": [
+      {
+        "operation": "statistical_tests",
+        "test_type": "ttest",
+        "group_column": "department",
+        "value_column": "salary",
+        "groups": ["IT", "HR"]
+      }
+    ]
+  }
+}
+```
+
+### 5.6 时间序列分析
+```json
+{
+  "operator_type": "data_analysis",
+  "parameters": {
+    "analysis_operations": [
+      {
+        "operation": "time_series_analysis",
+        "date_column": "date",
+        "value_column": "sales",
+        "frequency": "D"
       }
     ]
   }
@@ -396,4 +668,4 @@
 
 ---
 
-*最后更新: 2025-11-13*
+*最后更新: 2025-11-21*
